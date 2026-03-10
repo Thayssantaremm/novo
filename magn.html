@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magn</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#9ec188;--brand-dark:#7aaa62;--brand-light:#c8e0bb;--brand-muted:#f0f7ec;--bg:#ffffff;--bg-side:#f7f7f5;--bg-hover:#efefed;--bg-active:#e8e8e6;--text:#1a1a1a;--text-muted:#6b6b6b;--text-faint:#b0b0b0;--border:#e4e4e2;--border-light:#f0f0ee;--shadow:0 4px 24px rgba(0,0,0,0.08);--shadow-lg:0 12px 48px rgba(0,0,0,0.14);--r:8px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;}
+#app{display:flex;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+#sidebar{width:256px;min-width:256px;height:100%;background:var(--bg-side);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.s-header{padding:14px 12px 10px;border-bottom:1px solid var(--border);}
+.ws-btn{width:100%;display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:var(--r);border:none;background:transparent;cursor:pointer;font-family:inherit;transition:background .1s;}
+.ws-btn:hover{background:var(--bg-hover);}
+.ws-icon{width:26px;height:26px;background:var(--brand);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.ws-name{font-size:14px;font-weight:600;letter-spacing:-.3px;flex:1;text-align:left;}
+.ws-chev{font-size:11px;color:var(--text-faint);}
+.s-nav{padding:6px 8px;border-bottom:1px solid var(--border);}
+.nav-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:13.5px;color:var(--text-muted);transition:background .1s;border:none;background:transparent;width:100%;font-family:inherit;}
+.nav-item:hover{background:var(--bg-hover);color:var(--text);}
+.nav-item.active{background:var(--bg-active);color:var(--text);font-weight:500;}
+.nav-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0;}
+.sec-label{padding:8px 16px 3px;font-size:10.5px;font-weight:600;color:var(--text-faint);text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;justify-content:space-between;}
+.btn-add-p{background:none;border:none;cursor:pointer;color:var(--text-faint);font-size:18px;line-height:1;padding:0 2px;border-radius:3px;font-weight:300;}
+.btn-add-p:hover{background:var(--bg-hover);color:var(--text);}
+#pages-list{flex:1;overflow-y:auto;padding:2px 8px;}
+.p-row{display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:6px;cursor:pointer;transition:background .1s;position:relative;}
+.p-row:hover{background:var(--bg-hover);}
+.p-row.active{background:var(--bg-active);}
+.p-ico{font-size:14px;flex-shrink:0;cursor:pointer;padding:1px;}
+.p-ico:hover{background:rgba(0,0,0,.06);border-radius:3px;}
+.p-name{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.p-row.active .p-name{font-weight:500;}
+.p-del{display:none;background:none;border:none;color:var(--text-faint);font-size:11px;cursor:pointer;padding:2px 4px;border-radius:3px;}
+.p-row:hover .p-del{display:block;}
+.p-del:hover{background:#fce8e8;color:#e05555;}
+.s-foot{padding:8px 12px;border-top:1px solid var(--border);}
+.btn-cfg{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:6px;border:none;background:transparent;cursor:pointer;font-size:13px;color:var(--text-muted);font-family:inherit;transition:background .1s;width:100%;}
+.btn-cfg:hover{background:var(--bg-hover);color:var(--text);}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+#topbar{display:flex;align-items:center;padding:0 16px;height:44px;border-bottom:1px solid var(--border-light);gap:4px;flex-shrink:0;}
+.t-bc{font-size:13px;color:var(--text-muted);}
+.t-bc span{color:var(--text);font-weight:500;}
+.t-acts{margin-left:auto;display:flex;align-items:center;gap:4px;}
+.t-btn{background:none;border:none;cursor:pointer;padding:5px 8px;border-radius:5px;font-size:12px;color:var(--text-muted);font-family:inherit;display:flex;align-items:center;gap:4px;transition:background .1s;}
+.t-btn:hover{background:var(--bg-hover);color:var(--text);}
+
+/* VIEWS */
+.view{flex:1;overflow:hidden;display:none;flex-direction:column;}
+.view.active{display:flex;}
+
+/* EDITOR */
+#ed-scroll{flex:1;overflow-y:auto;padding:40px 0;}
+#ed-inner{max-width:720px;margin:0 auto;padding:0 48px;}
+.p-cover{width:100%;height:140px;border-radius:0;position:relative;overflow:hidden;margin-bottom:0;}
+.p-cover-overlay{position:absolute;inset:0;background:rgba(0,0,0,.03);}
+.p-big-ico{font-size:60px;line-height:1;margin:-16px 0 10px;display:inline-block;cursor:pointer;}
+.p-big-ico:hover{opacity:.8;}
+.p-title-in{width:100%;font-size:36px;font-weight:700;font-family:'DM Serif Display',serif;border:none;outline:none;background:transparent;color:var(--text);line-height:1.2;resize:none;overflow:hidden;margin-bottom:4px;}
+.p-title-in::placeholder{color:#ccc;}
+
+/* BLOCKS */
+#blk-cont{}
+.blk-wrap{display:flex;align-items:flex-start;gap:4px;padding:1px 0;position:relative;border-radius:4px;}
+.blk-wrap:hover .blk-hnd,.blk-wrap:hover .blk-type-btn{opacity:1;}
+.blk-hnd{opacity:0;display:flex;align-items:center;padding:4px 2px;cursor:grab;color:var(--text-faint);font-size:12px;flex-shrink:0;margin-top:3px;transition:opacity .1s;user-select:none;}
+.blk-hnd:hover{color:var(--text-muted);}
+.blk-wrap.drag-over{background:var(--brand-muted);border-radius:4px;}
+.blk{flex:1;outline:none;border:none;background:transparent;font-family:'DM Sans',sans-serif;color:var(--text);resize:none;overflow:hidden;line-height:1.75;padding:2px 4px;border-radius:4px;min-height:28px;}
+.blk:focus{background:rgba(158,193,136,.05);}
+.blk[data-t="text"]{font-size:15px;font-weight:300;}
+.blk[data-t="h1"]{font-size:28px;font-weight:700;font-family:'DM Serif Display',serif;padding-top:14px;}
+.blk[data-t="h2"]{font-size:22px;font-weight:600;padding-top:10px;}
+.blk[data-t="h3"]{font-size:17px;font-weight:600;padding-top:6px;}
+.blk[data-t="quote"]{border-left:3px solid var(--brand);padding-left:14px;color:var(--text-muted);font-style:italic;font-size:15px;}
+.blk[data-t="code"]{font-family:'Courier New',monospace;background:#f4f4f2;border-radius:6px;padding:10px 14px;font-size:13px;color:#c7254e;}
+.blk[data-t="divider"]{border:none;border-top:2px solid var(--border);height:2px;margin:10px 0;pointer-events:none;}
+.blt-w,.num-w,.chk-w{display:flex;align-items:flex-start;gap:6px;flex:1;}
+.blt-dot{font-size:18px;color:var(--brand);line-height:1.75;flex-shrink:0;}
+.num-lbl{font-size:14px;color:var(--text-muted);line-height:1.75;flex-shrink:0;min-width:20px;text-align:right;}
+.chk-box{width:16px;height:16px;border:1.5px solid var(--border);border-radius:3px;flex-shrink:0;margin-top:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .15s;}
+.chk-box.on{background:var(--brand);border-color:var(--brand);color:white;}
+.blk[data-done="1"]{text-decoration:line-through;color:var(--text-faint);}
+.blk-type-btn{opacity:0;background:none;border:none;cursor:pointer;color:var(--text-faint);font-size:11px;padding:4px 5px;border-radius:4px;flex-shrink:0;margin-top:3px;transition:opacity .1s;font-family:inherit;}
+.blk-type-btn:hover{background:var(--bg-hover);}
+
+/* SLASH MENU */
+#slash-menu{position:fixed;z-index:2000;background:white;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;width:230px;display:none;}
+.s-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:6px;cursor:pointer;font-size:13px;}
+.s-item:hover,.s-item.sel{background:var(--brand-muted);}
+.s-ic{font-size:15px;width:24px;text-align:center;font-style:normal;}
+.s-lbl{font-weight:500;}
+.s-dsc{font-size:11px;color:var(--text-faint);}
+
+/* CALENDAR */
+#cal-view{flex:1;overflow-y:auto;}
+.cal-hdr{padding:24px 32px 16px;display:flex;align-items:center;gap:10px;}
+.cal-title{font-size:22px;font-weight:700;font-family:'DM Serif Display',serif;flex:1;}
+.cal-nav{background:none;border:1px solid var(--border);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:14px;color:var(--text-muted);font-family:inherit;transition:all .1s;}
+.cal-nav:hover{background:var(--bg-hover);}
+.cal-tod{background:var(--brand-muted);border:1px solid var(--brand-light);border-radius:6px;padding:5px 12px;cursor:pointer;font-size:13px;color:var(--brand-dark);font-family:inherit;font-weight:500;}
+.cal-grid{padding:0 32px 32px;}
+.cal-wds{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;margin-bottom:2px;}
+.cal-wd{text-align:center;font-size:11px;font-weight:600;color:var(--text-faint);text-transform:uppercase;letter-spacing:.6px;padding:8px 4px;}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-day{min-height:88px;padding:8px;border:1px solid var(--border-light);background:white;border-radius:6px;cursor:pointer;transition:background .1s;position:relative;}
+.cal-day:hover{background:var(--brand-muted);}
+.cal-day.om{background:#fafafa;}
+.cal-day.om .cal-dn{color:var(--text-faint);}
+.cal-day.today{border-color:var(--brand);background:var(--brand-muted);}
+.cal-day.today .cal-dn{background:var(--brand);color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;}
+.cal-dn{font-size:13px;font-weight:500;margin-bottom:4px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;}
+.cal-ev{font-size:11px;font-weight:500;padding:2px 6px;border-radius:3px;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
+.cal-ev.green{background:#d4e9c9;color:#3d7a2a;}
+.cal-ev.blue{background:#d4e3f7;color:#2c5fa8;}
+.cal-ev.pink{background:#f7d4e9;color:#a82c6b;}
+.cal-ev.orange{background:#f7ead4;color:#a86b2c;}
+.cal-ev.purple{background:#ead4f7;color:#7a2ca8;}
+
+/* EVENT MODAL */
+#ev-modal{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.28);backdrop-filter:blur(3px);}
+#ev-modal.open{display:flex;}
+.m-box{background:white;border-radius:14px;box-shadow:var(--shadow-lg);padding:28px;width:380px;animation:mIn .16s ease;}
+@keyframes mIn{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:none}}
+.m-title{font-size:18px;font-weight:700;font-family:'DM Serif Display',serif;margin-bottom:20px;}
+.m-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--text-faint);margin-bottom:5px;}
+.m-inp{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:inherit;outline:none;transition:border .15s;margin-bottom:14px;}
+.m-inp:focus{border-color:var(--brand);}
+.m-clrs{display:flex;gap:8px;margin-bottom:20px;}
+.c-dot{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .1s;}
+.c-dot:hover{transform:scale(1.15);}
+.c-dot.sel{border-color:#555;}
+.m-acts{display:flex;gap:8px;justify-content:flex-end;}
+.btn-del-ev{padding:7px 14px;border-radius:6px;border:1px solid #fce8e8;background:#fff5f5;color:#e05555;cursor:pointer;font-size:13px;font-family:inherit;margin-right:auto;}
+.btn-can{padding:7px 16px;border-radius:6px;border:1px solid var(--border);background:white;cursor:pointer;font-size:13px;font-family:inherit;}
+.btn-sv{padding:7px 16px;border-radius:6px;border:none;background:var(--brand);color:white;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;}
+.btn-sv:hover{background:var(--brand-dark);}
+
+/* SETTINGS */
+#cfg-panel{position:fixed;inset:0;z-index:4000;display:none;align-items:flex-end;justify-content:center;}
+#cfg-panel.open{display:flex;}
+.cfg-back{position:absolute;inset:0;background:rgba(0,0,0,.22);}
+.cfg-box{position:relative;background:white;border-radius:16px 16px 0 0;box-shadow:var(--shadow-lg);width:100%;max-width:520px;padding:28px 32px;max-height:82vh;overflow-y:auto;animation:slideUp .2s ease;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.cfg-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+.cfg-ttl{font-size:20px;font-weight:700;font-family:'DM Serif Display',serif;}
+.btn-close-cfg{background:none;border:none;cursor:pointer;font-size:22px;color:var(--text-faint);padding:2px 6px;border-radius:4px;line-height:1;}
+.btn-close-cfg:hover{background:var(--bg-hover);}
+.cfg-sec{margin-bottom:22px;}
+.cfg-sec-ttl{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text-faint);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border-light);}
+.cfg-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border-light);}
+.cfg-row:last-child{border-bottom:none;}
+.cfg-rl{font-size:14px;font-weight:500;}
+.cfg-rd{font-size:12px;color:var(--text-faint);margin-top:2px;}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.tog-sl{position:absolute;inset:0;background:#ddd;border-radius:22px;cursor:pointer;transition:background .2s;}
+.toggle input:checked+.tog-sl{background:var(--brand);}
+.tog-sl:before{content:"";position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:white;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.toggle input:checked+.tog-sl:before{transform:translateX(18px);}
+.sw-row{display:flex;gap:8px;flex-wrap:wrap;}
+.sw{width:30px;height:30px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:transform .1s;}
+.sw:hover{transform:scale(1.12);}
+.sw.sel{border-color:#333;box-shadow:0 0 0 2px white inset;}
+.prof-area{display:flex;align-items:center;gap:14px;padding:10px 0;}
+.prof-av{width:46px;height:46px;background:var(--brand);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.prof-nm{font-size:15px;font-weight:600;}
+.prof-em{font-size:12px;color:var(--text-faint);margin-top:2px;}
+
+/* EMOJI/ICON PICKER */
+.em-pop{position:fixed;z-index:5000;background:white;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:12px;width:268px;}
+.em-search{width:100%;padding:6px 10px;border-radius:6px;border:1px solid var(--border);font-size:13px;outline:none;margin-bottom:8px;font-family:inherit;}
+.em-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:188px;overflow:auto;}
+.em-btn{background:none;border:none;font-size:19px;padding:4px;cursor:pointer;border-radius:4px;line-height:1;}
+.em-btn:hover{background:var(--brand-muted);}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside id="sidebar">
+  <div class="s-header">
+    <button class="ws-btn">
+      <div class="ws-icon">🌿</div>
+      <span class="ws-name" id="ws-name-lbl">Magn</span>
+      <span class="ws-chev">⌄</span>
+    </button>
+  </div>
+  <div class="s-nav">
+    <button class="nav-item active" id="nav-pages" onclick="switchView('pages')"><span class="nav-icon">📄</span>Páginas</button>
+    <button class="nav-item" id="nav-calendar" onclick="switchView('calendar')"><span class="nav-icon">📅</span>Calendário</button>
+  </div>
+  <div class="sec-label">Páginas<button class="btn-add-p" onclick="newPage()" title="Nova página">+</button></div>
+  <div id="pages-list"></div>
+  <div class="s-foot">
+    <button class="btn-cfg" onclick="openCfg()"><span style="font-size:16px">⚙️</span>Configurações</button>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<div id="main">
+  <div id="topbar">
+    <div class="t-bc"><span id="bc-txt">Selecione uma página</span></div>
+    <div class="t-acts">
+      <button class="t-btn" onclick="addBlock('text')">＋ Bloco</button>
+      <button class="t-btn" onclick="openCfg()" title="Configurações">⚙️</button>
+    </div>
+  </div>
+
+  <!-- PAGES VIEW -->
+  <div class="view active" id="view-pages">
+    <div id="ed-scroll">
+      <div id="ed-inner">
+        <div id="empty-st" style="text-align:center;padding:80px 0;color:var(--text-faint);">
+          <div style="font-size:56px;margin-bottom:16px">🌿</div>
+          <p style="font-size:16px;font-weight:500;color:var(--text-muted)">Selecione uma página</p>
+          <p style="font-size:13px;margin-top:6px">ou clique em + para criar uma nova</p>
+        </div>
+        <div id="ed-content" class="hidden">
+          <div class="p-cover" id="p-cover"></div>
+          <div style="padding-top:14px;">
+            <span class="p-big-ico" id="p-big-ico" onclick="openPageIcoPicker(event)" title="Mudar ícone">📄</span>
+            <textarea class="p-title-in" id="p-title" rows="1" placeholder="Sem título" oninput="onTitleIn(this)" onchange="savePage()"></textarea>
+          </div>
+          <div id="blk-cont"></div>
+          <div style="padding:6px 4px 24px;">
+            <button onclick="addBlock('text')" style="background:none;border:none;cursor:pointer;color:var(--text-faint);font-size:13px;padding:6px 8px;border-radius:4px;font-family:inherit;display:flex;align-items:center;gap:6px;" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='none'">
+              <span style="font-size:16px">+</span>Adicionar bloco
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDAR VIEW -->
+  <div class="view" id="view-calendar">
+    <div id="cal-view">
+      <div class="cal-hdr">
+        <span class="cal-title" id="cal-ttl"></span>
+        <button class="cal-tod" onclick="calToday()">Hoje</button>
+        <button class="cal-nav" onclick="calPrev()">‹</button>
+        <button class="cal-nav" onclick="calNext()">›</button>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-wds">
+          <div class="cal-wd">Dom</div><div class="cal-wd">Seg</div><div class="cal-wd">Ter</div>
+          <div class="cal-wd">Qua</div><div class="cal-wd">Qui</div><div class="cal-wd">Sex</div><div class="cal-wd">Sáb</div>
+        </div>
+        <div class="cal-days" id="cal-days"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ SLASH MENU ═══ -->
+<div id="slash-menu">
+  <div class="s-item sel" data-t="text" onclick="applySlash('text')"><i class="s-ic">¶</i><div><div class="s-lbl">Texto</div><div class="s-dsc">Parágrafo</div></div></div>
+  <div class="s-item" data-t="h1" onclick="applySlash('h1')"><i class="s-ic">H1</i><div><div class="s-lbl">Título 1</div><div class="s-dsc">Grande</div></div></div>
+  <div class="s-item" data-t="h2" onclick="applySlash('h2')"><i class="s-ic">H2</i><div><div class="s-lbl">Título 2</div><div class="s-dsc">Médio</div></div></div>
+  <div class="s-item" data-t="h3" onclick="applySlash('h3')"><i class="s-ic">H3</i><div><div class="s-lbl">Título 3</div><div class="s-dsc">Pequeno</div></div></div>
+  <div class="s-item" data-t="bullet" onclick="applySlash('bullet')"><i class="s-ic">•</i><div><div class="s-lbl">Lista</div><div class="s-dsc">Marcadores</div></div></div>
+  <div class="s-item" data-t="numbered" onclick="applySlash('numbered')"><i class="s-ic">1.</i><div><div class="s-lbl">Numerada</div><div class="s-dsc">Com números</div></div></div>
+  <div class="s-item" data-t="check" onclick="applySlash('check')"><i class="s-ic">✓</i><div><div class="s-lbl">Tarefa</div><div class="s-dsc">Check list</div></div></div>
+  <div class="s-item" data-t="quote" onclick="applySlash('quote')"><i class="s-ic">"</i><div><div class="s-lbl">Citação</div><div class="s-dsc">Bloco de texto</div></div></div>
+  <div class="s-item" data-t="code" onclick="applySlash('code')"><i class="s-ic">&lt;/&gt;</i><div><div class="s-lbl">Código</div><div class="s-dsc">Bloco código</div></div></div>
+  <div class="s-item" data-t="divider" onclick="applySlash('divider')"><i class="s-ic">—</i><div><div class="s-lbl">Divisor</div><div class="s-dsc">Linha</div></div></div>
+</div>
+
+<!-- ═══ EVENT MODAL ═══ -->
+<div id="ev-modal">
+  <div class="m-box">
+    <div class="m-title" id="ev-m-ttl">Novo Evento</div>
+    <div class="m-lbl">Nome</div>
+    <input class="m-inp" id="ev-name" placeholder="Ex: Reunião, Post, Entrega...">
+    <div class="m-lbl">Cor</div>
+    <div class="m-clrs">
+      <div class="c-dot sel" style="background:#d4e9c9" data-c="green" onclick="selEvColor(this)"></div>
+      <div class="c-dot" style="background:#d4e3f7" data-c="blue" onclick="selEvColor(this)"></div>
+      <div class="c-dot" style="background:#f7d4e9" data-c="pink" onclick="selEvColor(this)"></div>
+      <div class="c-dot" style="background:#f7ead4" data-c="orange" onclick="selEvColor(this)"></div>
+      <div class="c-dot" style="background:#ead4f7" data-c="purple" onclick="selEvColor(this)"></div>
+    </div>
+    <div class="m-acts">
+      <button class="btn-del-ev hidden" id="btn-del-ev" onclick="deleteEvent()">🗑 Excluir</button>
+      <button class="btn-can" onclick="closeEvModal()">Cancelar</button>
+      <button class="btn-sv" onclick="saveEvent()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SETTINGS ═══ -->
+<div id="cfg-panel">
+  <div class="cfg-back" onclick="closeCfg()"></div>
+  <div class="cfg-box">
+    <div class="cfg-hdr">
+      <span class="cfg-ttl">Configurações</span>
+      <button class="btn-close-cfg" onclick="closeCfg()">×</button>
+    </div>
+
+    <div class="cfg-sec">
+      <div class="cfg-sec-ttl">Perfil</div>
+      <div class="prof-area">
+        <div class="prof-av">🌿</div>
+        <div>
+          <div class="prof-nm" id="prof-nm-disp">Meu Workspace</div>
+          <div class="prof-em">magn.app · Plano Gratuito</div>
+        </div>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-rl">Nome do workspace</div></div>
+        <input id="ws-in" style="padding:5px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;outline:none;width:150px;" value="Meu Workspace" oninput="updateWs(this.value)">
+      </div>
+    </div>
+
+    <div class="cfg-sec">
+      <div class="cfg-sec-ttl">Aparência</div>
+      <div class="cfg-row">
+        <div><div class="cfg-rl">Cor da marca</div><div class="cfg-rd">Cor principal</div></div>
+        <div class="sw-row">
+          <div class="sw sel" style="background:#9ec188" data-col="#9ec188" onclick="setBrand(this)"></div>
+          <div class="sw" style="background:#88b4c1" data-col="#88b4c1" onclick="setBrand(this)"></div>
+          <div class="sw" style="background:#c188be" data-col="#c188be" onclick="setBrand(this)"></div>
+          <div class="sw" style="background:#c1a488" data-col="#c1a488" onclick="setBrand(this)"></div>
+          <div class="sw" style="background:#8895c1" data-col="#8895c1" onclick="setBrand(this)"></div>
+          <div class="sw" style="background:#c1c188" data-col="#c1c188" onclick="setBrand(this)"></div>
+        </div>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-rl">Fonte serifada</div><div class="cfg-rd">Estilo elegante no editor</div></div>
+        <label class="toggle"><input type="checkbox" id="tog-serif" onchange="togSerif(this)"><span class="tog-sl"></span></label>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-rl">Modo escuro</div><div class="cfg-rd">Em breve</div></div>
+        <label class="toggle"><input type="checkbox" disabled><span class="tog-sl"></span></label>
+      </div>
+    </div>
+
+    <div class="cfg-sec">
+      <div class="cfg-sec-ttl">Dados</div>
+      <div class="cfg-row">
+        <div><div class="cfg-rl">Total de páginas</div></div>
+        <span id="cfg-pg-cnt" style="font-size:13px;color:var(--text-muted)">0</span>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-rl">Exportar dados</div><div class="cfg-rd">Baixar como JSON</div></div>
+        <button onclick="exportData()" style="padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:white;cursor:pointer;font-size:12px;font-family:inherit;">Exportar</button>
+      </div>
+      <div class="cfg-row">
+        <div><div class="cfg-rl" style="color:#e05555">Apagar tudo</div><div class="cfg-rd">Remove todas as páginas</div></div>
+        <button onclick="clearAll()" style="padding:5px 12px;border-radius:6px;border:1px solid #fce8e8;background:#fff5f5;color:#e05555;cursor:pointer;font-size:12px;font-family:inherit;">Apagar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════
+// DATA
+// ════════════════════════════════════
+const EMOJIS=[["😀","grinning"],["😂","joy"],["😍","heart eyes"],["🥰","smiling hearts"],["😎","cool"],["🤔","thinking"],["😊","blush"],["🥳","party"],["🤩","star struck"],["😭","crying"],["🤗","hugging"],["👍","thumbs up"],["👏","clapping"],["🙌","raising hands"],["❤️","heart"],["🔥","fire"],["✨","sparkles"],["🎯","target"],["💡","bulb"],["🚀","rocket"],["🌿","herb"],["🌸","blossom"],["🦋","butterfly"],["🌙","moon"],["⭐","star"],["🎨","art"],["📝","memo"],["📊","chart"],["💼","briefcase"],["🎪","circus"],["🏆","trophy"],["💎","gem"],["🔮","crystal"],["🎭","theater"],["📱","phone"],["🍀","clover"],["🌺","hibiscus"],["🦄","unicorn"],["🎵","music"],["🎬","movie"],["🧠","brain"],["💪","muscle"],["🤝","handshake"],["🎁","gift"],["🎉","party popper"],["🌈","rainbow"],["☀️","sun"],["🌊","wave"],["🏔️","mountain"],["🌴","palm"]];
+const P_ICOS=["📄","📝","💡","🎯","📊","🗂️","✨","🔥","🌿","🎨","📱","💼","🦋","🌸","⚡","🏆","🔮","🎭","🌙","🎵"];
+const COVERS=["linear-gradient(135deg,#d4e9c9,#9ec188)","linear-gradient(135deg,#c9d4e9,#889ec1)","linear-gradient(135deg,#e9c9d4,#c1889e)","linear-gradient(135deg,#e9d4c9,#c1a488)","linear-gradient(135deg,#c9e9e9,#88c1c1)","linear-gradient(135deg,#e9e9c9,#c1c188)"];
+
+let pages=[], activeId=null, calY=new Date().getFullYear(), calM=new Date().getMonth();
+let calEvs={}, pendingDate=null, pendingEvt=null, selEvCol='green';
+let slashBlock=null, slashOpen=false, slashIdx=0;
+let dragSrc=null;
+
+// ════════════════════════════════════
+// INIT
+// ════════════════════════════════════
+function init(){
+  try{const sp=localStorage.getItem('magn-p');if(sp){const p=JSON.parse(sp);if(p.length){pages=p;activeId=p[0].id;}}}catch{}
+  try{const se=localStorage.getItem('magn-ev');if(se)calEvs=JSON.parse(se);}catch{}
+  if(!Object.keys(calEvs).length){
+    const t=new Date(); const k=dk(t.getFullYear(),t.getMonth(),t.getDate());
+    calEvs[k]=[{name:'Reunião de planejamento',color:'green'},{name:'Post no Instagram',color:'blue'}];
+  }
+  if(!pages.length){
+    pages=[
+      {id:'1',title:'Bem-vindo ao Magn 🌿',icon:'🌿',cover:0,blocks:[{id:'b1',t:'text',c:'O Magn é o seu espaço para organizar conteúdos e clientes de forma simples e bonita.'},{id:'b2',t:'h2',c:'Como usar'},{id:'b3',t:'bullet',c:'Crie páginas clicando em + na barra lateral'},{id:'b4',t:'bullet',c:'Digite / em qualquer bloco para ver tipos de bloco'},{id:'b5',t:'bullet',c:'Clique no emoji para trocar o ícone da página'},{id:'b6',t:'check',c:'Explorar o Calendário',done:false}]},
+      {id:'2',title:'Ideias de Conteúdo',icon:'💡',cover:1,blocks:[{id:'b7',t:'h2',c:'Ideias para Redes Sociais'},{id:'b8',t:'check',c:'Reels sobre bastidores',done:false},{id:'b9',t:'check',c:'Carrossel com dicas de produtividade',done:true},{id:'b10',t:'check',c:'Stories de enquete com o público',done:false},{id:'b11',t:'divider',c:''},{id:'b12',t:'quote',c:'Conteúdo de valor gera confiança antes de vender.'}]}
+    ];
+    activeId='1';
+  }
+  renderSidebar(); loadPage(activeId); renderCal();
+  document.addEventListener('click',e=>{
+    if(slashOpen&&!document.getElementById('slash-menu').contains(e.target))closeSlash();
+    document.querySelectorAll('.em-pop').forEach(el=>{if(!el.contains(e.target))el.remove();});
+  });
+  document.addEventListener('keydown',e=>{if(slashOpen)navSlash(e);});
+}
+
+// ════════════════════════════════════
+// VIEWS
+// ════════════════════════════════════
+function switchView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('nav-'+v).classList.add('active');
+  if(v==='calendar')renderCal();
+}
+
+// ════════════════════════════════════
+// SIDEBAR
+// ════════════════════════════════════
+function renderSidebar(){
+  const list=document.getElementById('pages-list'); list.innerHTML='';
+  pages.forEach(p=>{
+    const r=document.createElement('div');
+    r.className='p-row'+(p.id===activeId?' active':'');
+    r.innerHTML=`<span class="p-ico" onclick="openSideIco(event,'${p.id}')">${p.icon||'📄'}</span><span class="p-name">${esc(p.title||'Sem título')}</span><button class="p-del" onclick="delPage(event,'${p.id}')">✕</button>`;
+    r.addEventListener('click',e=>{
+      if(e.target.classList.contains('p-del')||e.target.classList.contains('p-ico'))return;
+      activeId=p.id; renderSidebar(); loadPage(p.id);
+      document.getElementById('view-pages').classList.add('active');
+      document.getElementById('view-calendar').classList.remove('active');
+      document.getElementById('nav-pages').classList.add('active');
+      document.getElementById('nav-calendar').classList.remove('active');
+    });
+    list.appendChild(r);
+  });
+  document.getElementById('cfg-pg-cnt').textContent=pages.length;
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ════════════════════════════════════
+// PAGES
+// ════════════════════════════════════
+function newPage(){
+  const ico=P_ICOS[Math.floor(Math.random()*P_ICOS.length)];
+  const cv=Math.floor(Math.random()*COVERS.length);
+  const p={id:Date.now().toString(),title:'Nova página',icon:ico,cover:cv,blocks:[{id:bid(),t:'text',c:''}]};
+  pages.push(p); activeId=p.id; saveAll(); renderSidebar(); loadPage(p.id);
+  document.getElementById('view-pages').classList.add('active');
+  document.getElementById('view-calendar').classList.remove('active');
+  document.getElementById('nav-pages').classList.add('active');
+  document.getElementById('nav-calendar').classList.remove('active');
+  setTimeout(()=>document.getElementById('p-title').select(),60);
+}
+function delPage(e,id){
+  e.stopPropagation(); pages=pages.filter(p=>p.id!==id);
+  if(activeId===id)activeId=pages[0]?.id||null;
+  saveAll(); renderSidebar();
+  if(activeId)loadPage(activeId);else showEmpty();
+}
+function loadPage(id){
+  const p=pages.find(x=>x.id===id); if(!p){showEmpty();return;}
+  activeId=id;
+  document.getElementById('empty-st').classList.add('hidden');
+  document.getElementById('ed-content').classList.remove('hidden');
+  document.getElementById('p-cover').style.background=COVERS[p.cover||0];
+  document.getElementById('p-big-ico').textContent=p.icon||'📄';
+  const t=document.getElementById('p-title'); t.value=p.title||''; autoR(t);
+  document.getElementById('bc-txt').textContent=p.title||'Sem título';
+  renderBlocks(p);
+}
+function showEmpty(){
+  document.getElementById('empty-st').classList.remove('hidden');
+  document.getElementById('ed-content').classList.add('hidden');
+  document.getElementById('bc-txt').textContent='Selecione uma página';
+}
+function savePage(){
+  const p=pages.find(x=>x.id===activeId); if(!p)return;
+  p.title=document.getElementById('p-title').value;
+  document.getElementById('bc-txt').textContent=p.title||'Sem título';
+  saveAll(); renderSidebar();
+}
+function saveAll(){localStorage.setItem('magn-p',JSON.stringify(pages));}
+function onTitleIn(el){autoR(el);savePage();}
+function autoR(el){el.style.height='auto';el.style.height=el.scrollHeight+'px';}
+function bid(){return 'b'+Date.now()+Math.random().toString(36).slice(2,5);}
+
+// ════════════════════════════════════
+// BLOCKS
+// ════════════════════════════════════
+function renderBlocks(p){
+  const cont=document.getElementById('blk-cont'); cont.innerHTML='';
+  if(!p.blocks||!p.blocks.length)p.blocks=[{id:bid(),t:'text',c:''}];
+  p.blocks.forEach((blk,i)=>cont.appendChild(mkBlk(blk,i,p)));
+}
+function mkBlk(blk,idx,pg){
+  const wrap=document.createElement('div');
+  wrap.className='blk-wrap'; wrap.dataset.id=blk.id; wrap.draggable=true;
+  wrap.addEventListener('dragstart',()=>{dragSrc=blk.id;wrap.style.opacity='.4';});
+  wrap.addEventListener('dragend',()=>{wrap.style.opacity='1';document.querySelectorAll('.blk-wrap').forEach(w=>w.classList.remove('drag-over'));});
+  wrap.addEventListener('dragover',e=>{e.preventDefault();wrap.classList.add('drag-over');});
+  wrap.addEventListener('dragleave',()=>wrap.classList.remove('drag-over'));
+  wrap.addEventListener('drop',e=>{
+    e.preventDefault();wrap.classList.remove('drag-over');
+    if(!dragSrc||dragSrc===blk.id)return;
+    const p=pages.find(x=>x.id===activeId);if(!p)return;
+    const si=p.blocks.findIndex(b=>b.id===dragSrc), di=p.blocks.findIndex(b=>b.id===blk.id);
+    if(si<0||di<0)return;
+    const[rm]=p.blocks.splice(si,1);p.blocks.splice(di,0,rm);
+    saveAll();renderBlocks(p);
+  });
+
+  const hnd=document.createElement('div'); hnd.className='blk-hnd'; hnd.textContent='⠿'; hnd.title='Arrastar';
+  wrap.appendChild(hnd);
+
+  if(blk.t==='divider'){
+    const hr=document.createElement('hr'); hr.className='blk'; hr.setAttribute('data-t','divider');
+    wrap.appendChild(hr); return wrap;
+  }
+
+  let inner=wrap;
+  if(blk.t==='bullet'){
+    const bw=document.createElement('div');bw.className='blt-w';bw.style.flex='1';
+    const dot=document.createElement('span');dot.className='blt-dot';dot.textContent='•';
+    bw.appendChild(dot);wrap.appendChild(bw);inner=bw;
+  }else if(blk.t==='numbered'){
+    const nw=document.createElement('div');nw.className='num-w';nw.style.flex='1';
+    const p=pages.find(x=>x.id===activeId);
+    const num=p?p.blocks.filter((b,i2)=>b.t==='numbered'&&i2<=idx).length:idx+1;
+    const nl=document.createElement('span');nl.className='num-lbl';nl.textContent=num+'.';
+    nw.appendChild(nl);wrap.appendChild(nw);inner=nw;
+  }else if(blk.t==='check'){
+    const cw=document.createElement('div');cw.className='chk-w';cw.style.flex='1';
+    const cb=document.createElement('div');cb.className='chk-box'+(blk.done?' on':'');cb.textContent=blk.done?'✓':'';
+    cb.onclick=()=>{blk.done=!blk.done;cb.className='chk-box'+(blk.done?' on':'');cb.textContent=blk.done?'✓':'';ta.setAttribute('data-done',blk.done?'1':'0');saveAll();};
+    cw.appendChild(cb);wrap.appendChild(cw);inner=cw;
+  }
+
+  const ta=document.createElement('textarea');
+  ta.className='blk';ta.setAttribute('data-t',blk.t);
+  if(blk.t==='check')ta.setAttribute('data-done',blk.done?'1':'0');
+  ta.value=blk.c||'';ta.rows=1;autoR(ta);
+  ta.addEventListener('input',()=>{blk.c=ta.value;autoR(ta);saveAll();});
+  ta.addEventListener('keydown',e=>blkKey(e,blk,ta,wrap));
+  inner.appendChild(ta);
+  if(inner===wrap)wrap.appendChild(ta);
+
+  const tb=document.createElement('button');tb.className='blk-type-btn';
+  tb.textContent={text:'¶',h1:'H1',h2:'H2',h3:'H3',bullet:'•',numbered:'1.',check:'✓',quote:'"',code:'</>'}[blk.t]||'¶';
+  tb.title='Tipo do bloco';tb.onclick=e=>{openSlashAt(e,blk);};
+  wrap.appendChild(tb);
+  return wrap;
+}
+
+function blkKey(e,blk,ta,wrap){
+  const p=pages.find(x=>x.id===activeId);if(!p)return;
+  const idx=p.blocks.findIndex(b=>b.id===blk.id);
+  if(e.key==='/'&&ta.value===''){e.preventDefault();openSlashMenu(ta,blk);return;}
+  if(slashOpen)closeSlash();
+  if(e.key==='Enter'&&!e.shiftKey){
+    e.preventDefault();
+    const nb={id:bid(),t:['bullet','numbered','check'].includes(blk.t)?blk.t:'text',c:'',done:false};
+    p.blocks.splice(idx+1,0,nb);saveAll();renderBlocks(p);
+    setTimeout(()=>{const all=document.querySelectorAll('.blk-wrap');all[idx+1]?.querySelector('textarea')?.focus();},20);
+    return;
+  }
+  if(e.key==='Backspace'&&ta.value===''&&p.blocks.length>1){
+    e.preventDefault();p.blocks.splice(idx,1);saveAll();renderBlocks(p);
+    setTimeout(()=>{const all=document.querySelectorAll('.blk-wrap');const prev=all[Math.max(0,idx-1)];if(prev){const pt=prev.querySelector('textarea');if(pt){pt.focus();pt.selectionStart=pt.value.length;}}},20);
+    return;
+  }
+  if(e.key==='ArrowUp'&&idx>0){e.preventDefault();document.querySelectorAll('.blk-wrap')[idx-1]?.querySelector('textarea')?.focus();}
+  if(e.key==='ArrowDown'){const all=document.querySelectorAll('.blk-wrap');if(idx<all.length-1){e.preventDefault();all[idx+1]?.querySelector('textarea')?.focus();}}
+}
+
+function addBlock(type){
+  const p=pages.find(x=>x.id===activeId);if(!p)return;
+  const nb={id:bid(),t:type,c:'',done:false};
+  p.blocks.push(nb);saveAll();renderBlocks(p);
+  setTimeout(()=>{const all=document.querySelectorAll('.blk-wrap');all[all.length-1]?.querySelector('textarea')?.focus();},20);
+}
+
+// SLASH
+function openSlashMenu(ta,blk){
+  slashBlock=blk;slashOpen=true;slashIdx=0;
+  const m=document.getElementById('slash-menu');
+  const r=ta.getBoundingClientRect();
+  m.style.left=r.left+'px';m.style.top=(r.bottom+4)+'px';m.style.display='block';
+  m.querySelectorAll('.s-item').forEach((el,i)=>el.classList.toggle('sel',i===0));
+}
+function openSlashAt(e,blk){
+  e.stopPropagation();
+  const m=document.getElementById('slash-menu');
+  const r=e.currentTarget.getBoundingClientRect();
+  m.style.left=r.left+'px';m.style.top=(r.bottom+4)+'px';m.style.display='block';
+  slashBlock=blk;slashOpen=true;slashIdx=0;
+  m.querySelectorAll('.s-item').forEach((el,i)=>el.classList.toggle('sel',i===0));
+}
+function closeSlash(){slashOpen=false;document.getElementById('slash-menu').style.display='none';slashBlock=null;}
+function navSlash(e){
+  const its=document.querySelectorAll('.s-item');
+  if(e.key==='ArrowDown'){e.preventDefault();slashIdx=(slashIdx+1)%its.length;}
+  else if(e.key==='ArrowUp'){e.preventDefault();slashIdx=(slashIdx-1+its.length)%its.length;}
+  else if(e.key==='Enter'){e.preventDefault();applySlash(its[slashIdx].dataset.t);return;}
+  else if(e.key==='Escape'){closeSlash();return;}
+  its.forEach((el,i)=>el.classList.toggle('sel',i===slashIdx));
+}
+function applySlash(type){
+  if(!slashBlock)return;
+  const p=pages.find(x=>x.id===activeId);if(!p)return;
+  const b=p.blocks.find(x=>x.id===slashBlock.id);if(!b)return;
+  b.t=type;if(type==='divider')b.c='';
+  closeSlash();saveAll();renderBlocks(p);
+  if(type!=='divider')setTimeout(()=>{document.querySelector(`.blk-wrap[data-id="${b.id}"]`)?.querySelector('textarea')?.focus();},20);
+}
+
+// ICON PICKERS
+function openPageIcoPicker(e){
+  e.stopPropagation(); document.querySelectorAll('.em-pop').forEach(el=>el.remove());
+  showIcoPicker(e.currentTarget,em=>{
+    const p=pages.find(x=>x.id===activeId);if(!p)return;
+    p.icon=em;saveAll();renderSidebar();document.getElementById('p-big-ico').textContent=em;
+  });
+}
+function openSideIco(e,pid){
+  e.stopPropagation(); document.querySelectorAll('.em-pop').forEach(el=>el.remove());
+  showIcoPicker(e.currentTarget,em=>{
+    const p=pages.find(x=>x.id===pid);if(!p)return;
+    p.icon=em;saveAll();renderSidebar();
+    if(activeId===pid)document.getElementById('p-big-ico').textContent=em;
+  });
+}
+function showIcoPicker(anchor,onSel){
+  const pop=document.createElement('div');pop.className='em-pop';
+  const r=anchor.getBoundingClientRect();
+  pop.style.top=(r.bottom+6)+'px';pop.style.left=Math.min(r.left,window.innerWidth-280)+'px';
+  const s=document.createElement('input');s.className='em-search';s.placeholder='Buscar...';
+  const g=document.createElement('div');g.className='em-grid';
+  const fill=(q)=>{g.innerHTML='';(q?EMOJIS.filter(([,l])=>l.includes(q.toLowerCase())):EMOJIS).forEach(([em])=>{const b=document.createElement('button');b.className='em-btn';b.textContent=em;b.onclick=()=>{onSel(em);pop.remove();};g.appendChild(b);});};
+  fill('');s.oninput=()=>fill(s.value);
+  pop.appendChild(s);pop.appendChild(g);document.body.appendChild(pop);
+  setTimeout(()=>s.focus(),10);
+}
+
+// ════════════════════════════════════
+// CALENDAR
+// ════════════════════════════════════
+function dk(y,m,d){return`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function renderCal(){
+  document.getElementById('cal-ttl').textContent=MONTHS[calM]+' '+calY;
+  const cont=document.getElementById('cal-days');cont.innerHTML='';
+  const t=new Date();const tY=t.getFullYear(),tM=t.getMonth(),tD=t.getDate();
+  const first=new Date(calY,calM,1).getDay();
+  const dim=new Date(calY,calM+1,0).getDate();
+  const dip=new Date(calY,calM,0).getDate();
+  const total=Math.ceil((first+dim)/7)*7;
+  for(let i=0;i<total;i++){
+    let day,om=false,yr=calY,mo=calM;
+    if(i<first){day=dip-(first-1-i);yr=calM===0?calY-1:calY;mo=calM===0?11:calM-1;om=true;}
+    else if(i>=first+dim){day=i-first-dim+1;yr=calM===11?calY+1:calY;mo=calM===11?0:calM+1;om=true;}
+    else{day=i-first+1;}
+    const isToday=!om&&yr===tY&&mo===tM&&day===tD;
+    const key=dk(yr,mo,day);
+    const evs=calEvs[key]||[];
+    const cell=document.createElement('div');
+    cell.className='cal-day'+(om?' om':'')+(isToday?' today':'');
+    const dn=document.createElement('div');dn.className='cal-dn';dn.textContent=day;
+    cell.appendChild(dn);
+    evs.forEach((ev,ei)=>{
+      const el=document.createElement('div');el.className='cal-ev '+ev.color;el.textContent=ev.name;
+      el.onclick=e=>{e.stopPropagation();openEvModal(key,ev,ei);};
+      cell.appendChild(el);
+    });
+    cell.onclick=()=>openEvModal(key,null,null);
+    cont.appendChild(cell);
+  }
+}
+function calPrev(){calM--;if(calM<0){calM=11;calY--;}renderCal();}
+function calNext(){calM++;if(calM>11){calM=0;calY++;}renderCal();}
+function calToday(){calY=new Date().getFullYear();calM=new Date().getMonth();renderCal();}
+
+function openEvModal(key,ev,evIdx){
+  pendingDate=key;pendingEvt=ev;pendingEvtIdx=evIdx;
+  document.getElementById('ev-m-ttl').textContent=ev?'Editar Evento':'Novo Evento';
+  document.getElementById('ev-name').value=ev?ev.name:'';
+  selEvCol=ev?ev.color:'green';
+  document.querySelectorAll('.c-dot').forEach(d=>d.classList.toggle('sel',d.dataset.c===selEvCol));
+  document.getElementById('btn-del-ev').classList.toggle('hidden',!ev);
+  document.getElementById('ev-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('ev-name').focus(),80);
+}
+function closeEvModal(){document.getElementById('ev-modal').classList.remove('open');pendingDate=null;pendingEvt=null;}
+function selEvColor(el){selEvCol=el.dataset.c;document.querySelectorAll('.c-dot').forEach(d=>d.classList.toggle('sel',d===el));}
+function saveEvent(){
+  const name=document.getElementById('ev-name').value.trim();if(!name)return;
+  if(!calEvs[pendingDate])calEvs[pendingDate]=[];
+  if(pendingEvt){const ev=calEvs[pendingDate].find(e=>e===pendingEvt);if(ev){ev.name=name;ev.color=selEvCol;}}
+  else{calEvs[pendingDate].push({name,color:selEvCol});}
+  localStorage.setItem('magn-ev',JSON.stringify(calEvs));
+  closeEvModal();renderCal();
+}
+function deleteEvent(){
+  if(pendingDate&&pendingEvt){calEvs[pendingDate]=calEvs[pendingDate].filter(e=>e!==pendingEvt);}
+  localStorage.setItem('magn-ev',JSON.stringify(calEvs));
+  closeEvModal();renderCal();
+}
+document.getElementById('ev-name').addEventListener('keydown',e=>{if(e.key==='Enter')saveEvent();});
+document.getElementById('ev-modal').addEventListener('click',function(e){if(e.target===this)closeEvModal();});
+
+// ════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════
+function openCfg(){document.getElementById('cfg-panel').classList.add('open');document.getElementById('cfg-pg-cnt').textContent=pages.length;}
+function closeCfg(){document.getElementById('cfg-panel').classList.remove('open');}
+function updateWs(v){document.getElementById('ws-name-lbl').textContent=v||'Magn';document.getElementById('prof-nm-disp').textContent=v||'Magn';}
+function setBrand(el){
+  const c=el.dataset.col;
+  document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('sel',s===el));
+  document.documentElement.style.setProperty('--brand',c);
+  // approximate dark
+  document.querySelector('.ws-icon').style.background=c;
+}
+function togSerif(cb){
+  document.querySelectorAll('.blk[data-t="text"]').forEach(el=>el.style.fontFamily=cb.checked?"'DM Serif Display',serif":"'DM Sans',sans-serif");
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify({pages,events:calEvs},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='magn-export.json';a.click();
+}
+function clearAll(){
+  if(!confirm('Apagar todas as páginas?'))return;
+  pages=[];activeId=null;saveAll();renderSidebar();showEmpty();closeCfg();
+}
+
+init();
+</script>
+</body>
+</html>
